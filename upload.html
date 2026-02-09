@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Data Training - SIMBINA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-upload me-2"></i>Upload Data Training</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('data_training') }}">Data Training</a></li>
+            <li class="breadcrumb-item active">Upload</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-file-earmark-arrow-up me-2"></i>Upload File Excel/CSV
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('upload_training') }}" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label for="file" class="form-label">Pilih File <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control" id="file" name="file" 
+                               accept=".csv,.xlsx,.xls" required>
+                        <small class="text-muted">Format yang didukung: CSV, Excel (.xlsx, .xls)</small>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('data_training') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Kembali
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-upload me-2"></i>Upload & Import
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Template Info -->
+        <div class="card">
+            <div class="card-header" style="background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);">
+                <i class="bi bi-info-circle me-2"></i>Format File yang Diperlukan
+            </div>
+            <div class="card-body">
+                <p>File harus memiliki kolom-kolom berikut (nama kolom harus sama persis):</p>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Nama Kolom</th>
+                                <th>Tipe Data</th>
+                                <th>Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>usia</code></td>
+                                <td>Angka</td>
+                                <td>Usia narapidana (17-80)</td>
+                            </tr>
+                            <tr>
+                                <td><code>jenis_kelamin</code></td>
+                                <td>Teks</td>
+                                <td>L (Laki-laki) atau P (Perempuan)</td>
+                            </tr>
+                            <tr>
+                                <td><code>pendidikan</code></td>
+                                <td>Teks</td>
+                                <td>SD, SMP, SMA, D3, atau S1</td>
+                            </tr>
+                            <tr>
+                                <td><code>jenis_tindak_pidana</code></td>
+                                <td>Teks</td>
+                                <td>Kekerasan, Narkotika, Pencurian, Penggelapan, atau Penipuan</td>
+                            </tr>
+                            <tr>
+                                <td><code>lama_hukuman_bulan</code></td>
+                                <td>Angka</td>
+                                <td>Lama hukuman dalam bulan</td>
+                            </tr>
+                            <tr>
+                                <td><code>pelanggaran_dalam_lapas</code></td>
+                                <td>Angka</td>
+                                <td>Jumlah pelanggaran (default: 0)</td>
+                            </tr>
+                            <tr>
+                                <td><code>program_pembinaan</code></td>
+                                <td>Teks</td>
+                                <td>Label/target program pembinaan</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    <strong>Tips:</strong> Anda dapat mengekspor hasil prediksi dari menu Laporan ke format CSV/Excel, 
+                    lalu menggunakannya sebagai data training untuk meningkatkan akurasi model.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

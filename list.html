@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Data Narapidana - Sistem Prediksi Pembinaan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">Data Narapidana</h1>
+    <a href="{{ url_for('tambah_narapidana') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-2"></i>Tambah Narapidana
+    </a>
+</div>
+
+<!-- Filter dan Pencarian -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('list_narapidana') }}" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Cari Kode/Usia</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Ketik kode napi atau usia..." 
+                           value="{{ search }}" maxlength="50">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted">Jenis Kelamin</label>
+                <select name="jenis_kelamin" class="form-select">
+                    <option value="">Semua</option>
+                    <option value="L" {{ 'selected' if jenis_kelamin == 'L' }}>Laki-laki</option>
+                    <option value="P" {{ 'selected' if jenis_kelamin == 'P' }}>Perempuan</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted">Pendidikan</label>
+                <select name="pendidikan" class="form-select">
+                    <option value="">Semua</option>
+                    <option value="SD" {{ 'selected' if pendidikan == 'SD' }}>SD</option>
+                    <option value="SMP" {{ 'selected' if pendidikan == 'SMP' }}>SMP</option>
+                    <option value="SMA" {{ 'selected' if pendidikan == 'SMA' }}>SMA</option>
+                    <option value="D3" {{ 'selected' if pendidikan == 'D3' }}>D3</option>
+                    <option value="S1" {{ 'selected' if pendidikan == 'S1' }}>S1</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Jenis Tindak Pidana</label>
+                <select name="jenis_pidana" class="form-select">
+                    <option value="">Semua</option>
+                    <option value="Kekerasan" {{ 'selected' if jenis_pidana == 'Kekerasan' }}>Kekerasan</option>
+                    <option value="Narkotika" {{ 'selected' if jenis_pidana == 'Narkotika' }}>Narkotika</option>
+                    <option value="Pencurian" {{ 'selected' if jenis_pidana == 'Pencurian' }}>Pencurian</option>
+                    <option value="Penggelapan" {{ 'selected' if jenis_pidana == 'Penggelapan' }}>Penggelapan</option>
+                    <option value="Penipuan" {{ 'selected' if jenis_pidana == 'Penipuan' }}>Penipuan</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel me-1"></i>Filter
+                </button>
+                <a href="{{ url_for('list_narapidana') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-people me-2"></i>Daftar Narapidana</h5>
+        <span class="badge bg-light text-dark">{{ narapidana|length }} data</span>
+    </div>
+    <div class="card-body">
+        {% if narapidana %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Kode Napi</th>
+                        <th>Usia</th>
+                        <th>Jenis Kelamin</th>
+                        <th>Pendidikan</th>
+                        <th>Jenis Tindak Pidana</th>
+                        <th>Lama Hukuman (Bulan)</th>
+                        <th>Pelanggaran</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for napi in narapidana %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ napi.kode_napi }}</strong></td>
+                        <td>{{ napi.usia }} tahun</td>
+                        <td>
+                            {% if napi.jenis_kelamin == 'L' %}
+                                <span class="badge bg-primary">Laki-laki</span>
+                            {% else %}
+                                <span class="badge bg-info">Perempuan</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ napi.pendidikan }}</td>
+                        <td>{{ napi.jenis_tindak_pidana }}</td>
+                        <td>{{ napi.lama_hukuman_bulan }}</td>
+                        <td>{{ napi.pelanggaran_dalam_lapas }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_narapidana', id=napi.id_napi) }}" 
+                               class="btn btn-sm btn-warning" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{{ url_for('hapus_narapidana', id=napi.id_napi) }}" 
+                               class="btn btn-sm btn-danger" 
+                               onclick="return confirm('Yakin ingin menghapus data ini?')" 
+                               title="Hapus">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+            {% if search or jenis_kelamin or pendidikan or jenis_pidana %}
+            <p class="text-muted mt-3">Tidak ada data yang sesuai dengan filter</p>
+            <a href="{{ url_for('list_narapidana') }}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-counterclockwise me-2"></i>Reset Filter
+            </a>
+            {% else %}
+            <p class="text-muted mt-3">Belum ada data narapidana</p>
+            <a href="{{ url_for('tambah_narapidana') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Tambah Data Pertama
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

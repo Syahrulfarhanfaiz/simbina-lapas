@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Sistem Prediksi Pembinaan Narapidana{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">Dashboard</h1>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-white-50 mb-1">Total Narapidana</h6>
+                    <h2 class="mb-0">{{ total_napi }}</h2>
+                </div>
+                <i class="bi bi-people" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-white-50 mb-1">Total Prediksi</h6>
+                    <h2 class="mb-0">{{ total_prediksi }}</h2>
+                </div>
+                <i class="bi bi-cpu" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grafik Statistik -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Distribusi Jenis Pembinaan</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chartPembinaan" height="250"></canvas>
+                {% if not stats_pembinaan %}
+                <p class="text-muted text-center mt-3">Belum ada data prediksi</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Distribusi Jenis Tindak Pidana</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chartPidana" height="250"></canvas>
+                {% if not stats_pidana %}
+                <p class="text-muted text-center mt-3">Belum ada data narapidana</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Top 10 Program Pembinaan (Hasil Prediksi)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chartProgram" height="150"></canvas>
+                {% if not stats_program %}
+                <p class="text-muted text-center mt-3">Belum ada data prediksi</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Tentang Sistem</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    <strong>Sistem Pendukung Keputusan Prediksi Program Pembinaan Narapidana</strong> adalah aplikasi 
+                    berbasis web yang menggunakan algoritma <em>Machine Learning Random Forest</em> untuk memprediksi 
+                    program pembinaan yang sesuai bagi narapidana.
+                </p>
+                
+                <h6>Fitur Utama:</h6>
+                <ul>
+                    <li><strong>Data Narapidana:</strong> Kelola data narapidana (tambah, edit, hapus)</li>
+                    <li><strong>Prediksi:</strong> Prediksi program pembinaan berdasarkan data narapidana dan jenis pembinaan</li>
+                    <li><strong>Laporan:</strong> Lihat dan cetak hasil prediksi</li>
+                </ul>
+
+                <h6>Jenis Pembinaan:</h6>
+                <ul>
+                    <li><strong>Kepribadian:</strong> Pembinaan untuk pengembangan karakter dan mental</li>
+                    <li><strong>Kemandirian:</strong> Pembinaan keterampilan dan keahlian kerja</li>
+                    <li><strong>Rehabilitasi Narkotika:</strong> Pembinaan khusus untuk kasus narkotika</li>
+                    <li><strong>Sosial dan Integrasi:</strong> Pembinaan untuk reintegrasi sosial</li>
+                </ul>
+
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    <strong>Tips:</strong> Mulai dengan menambahkan data narapidana, kemudian lakukan prediksi untuk menentukan program pembinaan yang tepat.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    // Data dari backend
+    const statsPembinaan = {{ stats_pembinaan | tojson | safe }};
+    const statsProgram = {{ stats_program | tojson | safe }};
+    const statsPidana = {{ stats_pidana | tojson | safe }};
+    
+    // Warna untuk chart
+    const colors = [
+        'rgba(102, 126, 234, 0.8)',
+        'rgba(17, 153, 142, 0.8)',
+        'rgba(255, 193, 7, 0.8)',
+        'rgba(220, 53, 69, 0.8)',
+        'rgba(40, 167, 69, 0.8)',
+        'rgba(23, 162, 184, 0.8)',
+        'rgba(111, 66, 193, 0.8)',
+        'rgba(253, 126, 20, 0.8)'
+    ];
+    
+    const borderColors = [
+        'rgba(102, 126, 234, 1)',
+        'rgba(17, 153, 142, 1)',
+        'rgba(255, 193, 7, 1)',
+        'rgba(220, 53, 69, 1)',
+        'rgba(40, 167, 69, 1)',
+        'rgba(23, 162, 184, 1)',
+        'rgba(111, 66, 193, 1)',
+        'rgba(253, 126, 20, 1)'
+    ];
+
+    // Chart Jenis Pembinaan (Pie)
+    if (statsPembinaan && statsPembinaan.length > 0) {
+        const ctxPembinaan = document.getElementById('chartPembinaan').getContext('2d');
+        new Chart(ctxPembinaan, {
+            type: 'doughnut',
+            data: {
+                labels: statsPembinaan.map(item => item.jenis_pembinaan),
+                datasets: [{
+                    data: statsPembinaan.map(item => item.jumlah),
+                    backgroundColor: colors.slice(0, statsPembinaan.length),
+                    borderColor: borderColors.slice(0, statsPembinaan.length),
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            usePointStyle: true
+                        }
+                    },
+                    title: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+    // Chart Jenis Tindak Pidana (Bar)
+    if (statsPidana && statsPidana.length > 0) {
+        const ctxPidana = document.getElementById('chartPidana').getContext('2d');
+        new Chart(ctxPidana, {
+            type: 'bar',
+            data: {
+                labels: statsPidana.map(item => item.jenis_tindak_pidana),
+                datasets: [{
+                    label: 'Jumlah Narapidana',
+                    data: statsPidana.map(item => item.jumlah),
+                    backgroundColor: colors.slice(0, statsPidana.length),
+                    borderColor: borderColors.slice(0, statsPidana.length),
+                    borderWidth: 2,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Chart Program Pembinaan (Horizontal Bar)
+    if (statsProgram && statsProgram.length > 0) {
+        const ctxProgram = document.getElementById('chartProgram').getContext('2d');
+        new Chart(ctxProgram, {
+            type: 'bar',
+            data: {
+                labels: statsProgram.map(item => item.program_pembinaan),
+                datasets: [{
+                    label: 'Jumlah Prediksi',
+                    data: statsProgram.map(item => item.jumlah),
+                    backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    borderWidth: 2,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

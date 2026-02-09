@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cetak Laporan - SIMBINA Lapas Kelas II B Tanjungbalai</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            padding: 15mm;
+            background: white;
+        }
+        .no-print {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .no-print button {
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-print {
+            background: linear-gradient(135deg, #0a3d62 0%, #0f4c75 100%);
+            color: white;
+        }
+        .btn-print:hover {
+            opacity: 0.9;
+        }
+        .btn-close {
+            background: #e0e0e0;
+            color: #333;
+        }
+        .btn-close:hover {
+            background: #d0d0d0;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px double #000;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 16pt;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+        .header h2 {
+            font-size: 14pt;
+            font-weight: normal;
+        }
+        .header p {
+            font-size: 11pt;
+            color: #333;
+            margin-top: 5px;
+        }
+        .info {
+            margin-bottom: 20px;
+        }
+        .info table {
+            border: none;
+        }
+        .info td {
+            border: none;
+            padding: 3px 10px 3px 0;
+            vertical-align: top;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 10pt;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #000;
+            padding: 8px 6px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #f0f0f0;
+            font-weight: bold;
+            text-align: center;
+        }
+        .data-table td.center {
+            text-align: center;
+        }
+        .footer {
+            margin-top: 40px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .ttd {
+            text-align: center;
+            min-width: 250px;
+        }
+        .ttd-line {
+            margin-top: 80px;
+            border-top: 1px solid #000;
+            padding-top: 5px;
+        }
+        .kop {
+    width: 100%;
+    border-bottom: 2px solid black;
+    padding-bottom: 10px;
+    margin-bottom: 25px;
+}
+
+.kop-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.kop-logo {
+    width: 90px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.kop-logo img {
+    width: 150px;
+    height: auto;
+}
+
+.kop-text {
+    text-align: center;
+}
+
+.kop-text h1 {
+    font-size: 22pt;
+    font-weight: bold;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.kop-text h2 {
+    font-size: 18pt;
+    margin: 4px 0;
+    font-weight: bold;
+}
+
+.kop-text p {
+    font-size: 12pt;
+    margin: 2px 0;
+}
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                padding: 10mm;
+            }
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <button class="btn-print" onclick="window.print()">
+            🖨️ Cetak Laporan
+        </button>
+        <button class="btn-close" onclick="window.close()">
+            ✕ Tutup
+        </button>
+    </div>
+
+   <div class="kop">
+    <table class="kop-table">
+        <tr>
+            <td class="kop-logo">
+                <img src="/static/img/logo.png">
+
+            </td>
+            <td class="kop-text">
+                <h1>LEMBAGA PEMASYARAKATAN KELAS IIB TANJUNGBALAI ASAHAN</h1>
+                <h2>Laporan Hasil Prediksi Program Pembinaan Narapidana</h2>
+                <p>Jl. Mesjid Pulau Simardan, Kec. Datuk Bandar Timur Kota Tanjungbalai 21366</p>
+                <p>Laman : lptanjungbalai@gmail.com Surel : lptanjungbalai@gmail.com</p>
+            </td>
+
+             <td class="kop-logo">
+                <img src="/static/img/Logo_Lapas.png">
+        </tr>
+    </table>
+</div>
+
+
+    <div class="info">
+        <table>
+            <tr>
+                <td><strong>Tanggal Cetak</strong></td>
+                <td>: {{ tanggal_cetak }}</td>
+            </tr>
+            <tr>
+                <td><strong>Total Data</strong></td>
+                <td>: {{ data|length }} hasil prediksi</td>
+            </tr>
+            <tr>
+                <td><strong>Dicetak Oleh</strong></td>
+                <td>: {{ session.nama_lengkap }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 4%;">No</th>
+                <th style="width: 12%;">Tanggal Prediksi</th>
+                <th style="width: 10%;">Kode Data</th>
+                <th style="width: 6%;">Usia</th>
+                <th style="width: 5%;">JK</th>
+                <th style="width: 10%;">Pendidikan</th>
+                <th style="width: 13%;">Tindak Pidana</th>
+                <th style="width: 8%;">Lama Hukuman</th>
+                <th style="width: 8%;">Pelanggaran</th>
+                <th style="width: 18%;">Program Pembinaan</th>
+                <th style="width: 6%;">Akurasi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in data %}
+            <tr>
+                <td class="center">{{ loop.index }}</td>
+                <td>{{ item.waktu_prediksi.strftime('%d-%m-%Y') if item.waktu_prediksi else '-' }}</td>
+                <td>{{ item.kode_data }}</td>
+                <td class="center">{{ item.usia }}</td>
+                <td class="center">{{ item.jenis_kelamin }}</td>
+                <td>{{ item.pendidikan }}</td>
+                <td>{{ item.jenis_tindak_pidana }}</td>
+                <td class="center">{{ item.lama_hukuman_bulan }} bln</td>
+                <td class="center">{{ item.pelanggaran_dalam_lapas }}</td>
+                <td><strong>{{ item.program_pembinaan }}</strong></td>
+                <td class="center">{{ item.akurasi_model|round(1) }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <div class="ttd">
+            <p>Tanjungbalai, {{ tanggal_cetak }}</p>
+            <p>Mengetahui,</p>
+            <p><strong>Kepala Lembaga Pemasyarakatan</strong></p>
+            <p><strong>Kelas II B Tanjungbalai</strong></p>
+            <p class="ttd-line">REFIN TUA SIMANULLANG</p>
+            <p>NIP. </p>
+        </div>
+    </div>
+</body>
+</html>

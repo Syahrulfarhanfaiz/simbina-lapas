@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Tambah' if mode == 'tambah' else 'Edit' }} Narapidana - Sistem Prediksi Pembinaan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">{{ 'Tambah' if mode == 'tambah' else 'Edit' }} Data Narapidana</h1>
+    <a href="{{ url_for('list_narapidana') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Kembali
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-{{ 'plus-circle' if mode == 'tambah' else 'pencil' }} me-2"></i>
+            Form Data Narapidana
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('tambah_narapidana') if mode == 'tambah' else url_for('edit_narapidana', id=napi.id_napi) }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="kode_napi" class="form-label">Kode Narapidana <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="kode_napi" name="kode_napi" 
+                           value="{{ napi.kode_napi if mode == 'edit' else '' }}" 
+                           placeholder="Contoh: NP001" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="usia" class="form-label">Usia (Tahun) <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="usia" name="usia" 
+                           value="{{ napi.usia if mode == 'edit' else '' }}" 
+                           min="17" max="80" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="jenis_kelamin" class="form-label">Jenis Kelamin <span class="text-danger">*</span></label>
+                    <select class="form-select" id="jenis_kelamin" name="jenis_kelamin" required>
+                        <option value="">-- Pilih Jenis Kelamin --</option>
+                        <option value="L" {{ 'selected' if mode == 'edit' and napi.jenis_kelamin == 'L' else '' }}>Laki-laki</option>
+                        <option value="P" {{ 'selected' if mode == 'edit' and napi.jenis_kelamin == 'P' else '' }}>Perempuan</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="pendidikan" class="form-label">Pendidikan <span class="text-danger">*</span></label>
+                    <select class="form-select" id="pendidikan" name="pendidikan" required>
+                        <option value="">-- Pilih Pendidikan --</option>
+                        <option value="SD" {{ 'selected' if mode == 'edit' and napi.pendidikan == 'SD' else '' }}>SD</option>
+                        <option value="SMP" {{ 'selected' if mode == 'edit' and napi.pendidikan == 'SMP' else '' }}>SMP</option>
+                        <option value="SMA" {{ 'selected' if mode == 'edit' and napi.pendidikan == 'SMA' else '' }}>SMA</option>
+                        <option value="D3" {{ 'selected' if mode == 'edit' and napi.pendidikan == 'D3' else '' }}>D3</option>
+                        <option value="S1" {{ 'selected' if mode == 'edit' and napi.pendidikan == 'S1' else '' }}>S1</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="jenis_tindak_pidana" class="form-label">Jenis Tindak Pidana <span class="text-danger">*</span></label>
+                    <select class="form-select" id="jenis_tindak_pidana" name="jenis_tindak_pidana" required>
+                        <option value="">-- Pilih Jenis Tindak Pidana --</option>
+                        <option value="Kekerasan" {{ 'selected' if mode == 'edit' and napi.jenis_tindak_pidana == 'Kekerasan' else '' }}>Kekerasan</option>
+                        <option value="Narkotika" {{ 'selected' if mode == 'edit' and napi.jenis_tindak_pidana == 'Narkotika' else '' }}>Narkotika</option>
+                        <option value="Pencurian" {{ 'selected' if mode == 'edit' and napi.jenis_tindak_pidana == 'Pencurian' else '' }}>Pencurian</option>
+                        <option value="Penggelapan" {{ 'selected' if mode == 'edit' and napi.jenis_tindak_pidana == 'Penggelapan' else '' }}>Penggelapan</option>
+                        <option value="Penipuan" {{ 'selected' if mode == 'edit' and napi.jenis_tindak_pidana == 'Penipuan' else '' }}>Penipuan</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="lama_hukuman_bulan" class="form-label">Lama Hukuman (Bulan) <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="lama_hukuman_bulan" name="lama_hukuman_bulan" 
+                           value="{{ napi.lama_hukuman_bulan if mode == 'edit' else '' }}" 
+                           min="1" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="pelanggaran_dalam_lapas" class="form-label">Jumlah Pelanggaran dalam Lapas <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="pelanggaran_dalam_lapas" name="pelanggaran_dalam_lapas" 
+                           value="{{ napi.pelanggaran_dalam_lapas if mode == 'edit' else '0' }}" 
+                           min="0" required>
+                </div>
+            </div>
+
+            <hr>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-2"></i>{{ 'Simpan' if mode == 'tambah' else 'Perbarui' }}
+                </button>
+                <a href="{{ url_for('list_narapidana') }}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle me-2"></i>Batal
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

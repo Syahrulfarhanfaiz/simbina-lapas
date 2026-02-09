@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - SPK LAPAS</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #1e3c72 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        
+        .register-container {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .register-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .register-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 35px 30px;
+            text-align: center;
+        }
+        
+        .register-header .logo-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 2rem;
+        }
+        
+        .register-header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .register-header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .register-body {
+            padding: 35px 30px;
+        }
+        
+        .form-floating {
+            margin-bottom: 18px;
+        }
+        
+        .form-floating .form-control,
+        .form-floating .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px 15px 10px 15px;
+            height: 60px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-floating .form-control:focus,
+        .form-floating .form-select:focus {
+            border-color: #2a5298;
+            box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.1);
+        }
+        
+        .form-floating label {
+            padding: 18px 15px;
+            color: #666;
+        }
+        
+        .btn-register {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-register:hover {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 60, 114, 0.3);
+        }
+        
+        .register-footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            margin-top: 20px;
+        }
+        
+        .register-footer a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .register-footer a:hover {
+            color: #1e3c72;
+            text-decoration: underline;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: none;
+        }
+        
+        .alert-danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            z-index: 10;
+        }
+        
+        .form-floating-password {
+            position: relative;
+        }
+        
+        .role-info {
+            background: #f0f9ff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: #1e3c72;
+        }
+        
+        .role-info strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .role-info ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .role-info li {
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-header">
+                <div class="logo-icon">
+                    <i class="bi bi-person-plus"></i>
+                </div>
+                <h1>Daftar Akun Baru</h1>
+                <p>SPK LAPAS - Sistem Prediksi Pembinaan</p>
+            </div>
+            
+            <div class="register-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}" role="alert">
+                                <i class="bi bi-exclamation-circle me-2"></i>
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <div class="role-info">
+                    <strong><i class="bi bi-info-circle me-2"></i>Informasi Role:</strong>
+                    <ul>
+                        <li><strong>Petugas:</strong> Akses penuh ke semua menu</li>
+                        <li><strong>Kalapas:</strong> Akses laporan & kelola akun petugas</li>
+                    </ul>
+                </div>
+                
+                <form method="POST" action="{{ url_for('register') }}">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="nama_lengkap" name="nama_lengkap" 
+                               placeholder="Nama Lengkap" required>
+                        <label for="nama_lengkap"><i class="bi bi-person-badge me-2"></i>Nama Lengkap</label>
+                    </div>
+                    
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="username" name="username" 
+                               placeholder="Username" required autocomplete="username">
+                        <label for="username"><i class="bi bi-person me-2"></i>Username</label>
+                    </div>
+                    
+                    <div class="form-floating form-floating-password">
+                        <input type="password" class="form-control" id="password" name="password" 
+                               placeholder="Password" required minlength="6" autocomplete="new-password">
+                        <label for="password"><i class="bi bi-lock me-2"></i>Password (min. 6 karakter)</label>
+                        <span class="password-toggle" onclick="togglePassword('password', 'toggleIcon1')">
+                            <i class="bi bi-eye" id="toggleIcon1"></i>
+                        </span>
+                    </div>
+                    
+                    <div class="form-floating form-floating-password">
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                               placeholder="Konfirmasi Password" required autocomplete="new-password">
+                        <label for="confirm_password"><i class="bi bi-lock-fill me-2"></i>Konfirmasi Password</label>
+                        <span class="password-toggle" onclick="togglePassword('confirm_password', 'toggleIcon2')">
+                            <i class="bi bi-eye" id="toggleIcon2"></i>
+                        </span>
+                    </div>
+                    
+                    <div class="form-floating">
+                        <select class="form-select" id="role" name="role" required>
+                            <option value="petugas">Petugas</option>
+                            <option value="kalapas">Kalapas</option>
+                        </select>
+                        <label for="role"><i class="bi bi-shield me-2"></i>Role / Jabatan</label>
+                    </div>
+                    
+                    <button type="submit" class="btn-register">
+                        <i class="bi bi-person-check"></i>
+                        Daftar Akun
+                    </button>
+                </form>
+                
+                <div class="register-footer">
+                    <p>Sudah punya akun? <a href="{{ url_for('login') }}">Login disini</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function togglePassword(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(iconId);
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('bi-eye');
+                toggleIcon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('bi-eye-slash');
+                toggleIcon.classList.add('bi-eye');
+            }
+        }
+    </script>
+</body>
+</html>

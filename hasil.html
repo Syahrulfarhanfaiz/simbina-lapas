@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Hasil Prediksi - SIMBINA{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="bi bi-clipboard-check me-2"></i>Hasil Prediksi Terbaru</h1></div>
+<div class="row"><div class="col-lg-8">
+<div class="card"><div class="card-header"><i class="bi bi-list me-2"></i>20 Prediksi Terakhir</div>
+<div class="card-body p-0">
+{% if hasil %}
+<div class="table-responsive"><table class="table table-hover mb-0">
+<thead><tr><th>Kode</th><th>Usia</th><th>Jenis Pidana</th><th>Program Pembinaan</th><th>Akurasi</th><th>Waktu</th></tr></thead>
+<tbody>{% for h in hasil %}<tr><td><strong>{{ h.kode_data }}</strong></td><td>{{ h.usia }} th</td><td>{{ h.jenis_tindak_pidana }}</td><td><span class="badge bg-success">{{ h.program_pembinaan }}</span></td><td>{{ "%.2f"|format(h.akurasi_model) }}%</td><td>{{ h.waktu_prediksi.strftime('%d/%m/%Y %H:%M') }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty-state"><i class="bi bi-clipboard"></i><h5>Belum Ada Hasil</h5></div>{% endif %}
+</div></div></div>
+<div class="col-lg-4">
+<div class="card"><div class="card-header bg-success text-white"><i class="bi bi-bar-chart me-2"></i>Statistik</div>
+<div class="card-body">{% if stats %}<canvas id="chartStats"></canvas>{% else %}<p class="text-muted text-center">Belum ada data</p>{% endif %}</div></div>
+</div></div>
+{% endblock %}
+{% block scripts %}{% if stats %}<script>new Chart(document.getElementById('chartStats'),{type:'doughnut',data:{labels:[{% for s in stats %}'{{ s.program_pembinaan }}'{% if not loop.last %},{% endif %}{% endfor %}],datasets:[{data:[{% for s in stats %}{{ s.jumlah }}{% if not loop.last %},{% endif %}{% endfor %}],backgroundColor:['#0f4c75','#00b894','#6c5ce7','#fd79a8','#fdcb6e']}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});</script>{% endif %}{% endblock %}

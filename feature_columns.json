@@ -1,0 +1,21 @@
+[
+    "usia",
+    "lama_hukuman_bulan",
+    "pelanggaran_dalam_lapas",
+    "jenis_kelamin_L",
+    "jenis_kelamin_P",
+    "pendidikan_D3",
+    "pendidikan_S1",
+    "pendidikan_SD",
+    "pendidikan_SMA",
+    "pendidikan_SMP",
+    "jenis_tindak_pidana_Kekerasan",
+    "jenis_tindak_pidana_Narkotika",
+    "jenis_tindak_pidana_Pencurian",
+    "jenis_tindak_pidana_Penggelapan",
+    "jenis_tindak_pidana_Penipuan",
+    "jenis_pembinaan_Kemandirian",
+    "jenis_pembinaan_Kepribadian",
+    "jenis_pembinaan_Rehabilitasi Narkotika",
+    "jenis_pembinaan_Sosial dan Integrasi"
+]

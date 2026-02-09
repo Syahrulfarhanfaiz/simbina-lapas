@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Kelola Akun - SIMBINA{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="bi bi-person-gear me-2"></i>Kelola Akun</h1></div>
+<div class="row justify-content-center"><div class="col-lg-6">
+<div class="card"><div class="card-header"><i class="bi bi-person me-2"></i>Profil Saya</div>
+<div class="card-body">
+<form method="POST" action="{{ url_for('kelola_akun') }}">
+<div class="mb-3"><label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+<input type="text" class="form-control" name="nama_lengkap" value="{{ user.nama_lengkap }}" required></div>
+<div class="mb-3"><label class="form-label">Username <span class="text-danger">*</span></label>
+<input type="text" class="form-control" name="username" value="{{ user.username }}" required></div>
+<hr><h6 class="text-muted mb-3">Ubah Password (kosongkan jika tidak ingin mengubah)</h6>
+<div class="mb-3"><label class="form-label">Password Lama</label>
+<input type="password" class="form-control" name="password_lama"></div>
+<div class="mb-3"><label class="form-label">Password Baru</label>
+<input type="password" class="form-control" name="password_baru" minlength="6"></div>
+<button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-circle me-2"></i>Simpan Perubahan</button>
+</form></div></div>
+<div class="card mt-4"><div class="card-body text-center">
+<p class="text-muted mb-1">Role: <strong>{{ 'Kepala Lapas' if user.role == 'kalapas' else 'Petugas' }}</strong></p>
+<p class="text-muted mb-0">Bergabung: {{ user.created_at.strftime('%d %B %Y') }}</p>
+</div></div></div></div>
+{% endblock %}

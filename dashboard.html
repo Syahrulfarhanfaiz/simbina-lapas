@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - SIMBINA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item active">Beranda</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Welcome Card -->
+<div class="card mb-4" style="background: linear-gradient(135deg, #0f4c75 0%, #2e86de 100%);">
+    <div class="card-body p-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3 class="text-white mb-2">Selamat Datang di SIMBINA!</h3>
+                <p class="text-white-50 mb-0">
+                    Sistem Informasi Machine Learning Pembinaan Narapidana - Lapas Kelas II B Tanjungbalai. 
+                    Aplikasi ini menggunakan algoritma Random Forest untuk memprediksi program pembinaan 
+                    yang sesuai berdasarkan karakteristik narapidana.
+                </p>
+            </div>
+            <div class="col-md-4 text-end d-none d-md-block">
+                <i class="bi bi-cpu-fill" style="font-size: 6rem; color: rgba(255,255,255,0.2);"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="stat-card position-relative">
+            <i class="bi bi-database-fill stat-icon"></i>
+            <div class="stat-label">Data Training</div>
+            <h2>{{ total_training }}</h2>
+            <small class="opacity-75">Total data untuk melatih model</small>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="stat-card secondary position-relative">
+            <i class="bi bi-file-earmark-spreadsheet stat-icon"></i>
+            <div class="stat-label">Data Testing</div>
+            <h2>{{ total_testing }}</h2>
+            <small class="opacity-75">Data yang akan diprediksi</small>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="stat-card accent position-relative">
+            <i class="bi bi-clipboard-check stat-icon"></i>
+            <div class="stat-label">Hasil Prediksi</div>
+            <h2>{{ total_prediksi }}</h2>
+            <small class="opacity-75">Total prediksi tersimpan</small>
+        </div>
+    </div>
+</div>
+
+<!-- Model Info -->
+{% if model_info %}
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-cpu me-2"></i>Informasi Model Aktif</span>
+        <span class="badge bg-success">Aktif</span>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 text-center mb-3 mb-md-0">
+                <div class="p-3 rounded" style="background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);">
+                    <h2 class="text-white mb-0">{{ "%.2f"|format(model_info.akurasi) }}%</h2>
+                    <small class="text-white-50">Akurasi Model</small>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td width="200"><strong>Nama Model:</strong></td>
+                        <td>{{ model_info.nama_model }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Jumlah Data Training:</strong></td>
+                        <td>{{ model_info.jumlah_data_training }} record</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Waktu Training:</strong></td>
+                        <td>{{ model_info.waktu_training.strftime('%d %B %Y, %H:%M WIB') }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning mb-4">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <strong>Model belum dilatih!</strong> 
+    {% if session.role == 'petugas' %}
+    Silakan tambahkan data training dan latih model terlebih dahulu.
+    {% else %}
+    Hubungi petugas untuk melatih model.
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Charts -->
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart me-2"></i>Distribusi Jenis Tindak Pidana (Training)
+            </div>
+            <div class="card-body">
+                {% if stats_pidana %}
+                <div class="chart-container">
+                    <canvas id="chartPidana"></canvas>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-pie-chart"></i>
+                    <h5>Belum Ada Data</h5>
+                    <p>Data training belum tersedia</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-bar-chart me-2"></i>Distribusi Program Pembinaan (Training)
+            </div>
+            <div class="card-body">
+                {% if stats_program_training %}
+                <div class="chart-container">
+                    <canvas id="chartProgram"></canvas>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-bar-chart"></i>
+                    <h5>Belum Ada Data</h5>
+                    <p>Data training belum tersedia</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Prediction Stats -->
+{% if stats_prediksi %}
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-graph-up me-2"></i>Statistik Hasil Prediksi
+    </div>
+    <div class="card-body">
+        <div class="chart-container">
+            <canvas id="chartPrediksi"></canvas>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Quick Info -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header" style="background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);">
+                <i class="bi bi-lightbulb me-2"></i>Cara Kerja Sistem
+            </div>
+            <div class="card-body">
+                <ol class="mb-0">
+                    <li class="mb-2"><strong>Input Data Training:</strong> Masukkan data latih dengan label program pembinaan</li>
+                    <li class="mb-2"><strong>Latih Model:</strong> Sistem akan melatih model Random Forest secara otomatis</li>
+                    <li class="mb-2"><strong>Input Data Testing:</strong> Masukkan data narapidana yang akan diprediksi</li>
+                    <li class="mb-2"><strong>Prediksi:</strong> Sistem memprediksi program pembinaan yang sesuai</li>
+                    <li><strong>Laporan:</strong> Hasil prediksi tersimpan dan dapat diekspor</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header" style="background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);">
+                <i class="bi bi-info-circle me-2"></i>Tentang SIMBINA
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    <strong>SIMBINA</strong> (Sistem Informasi Machine Learning Pembinaan) adalah aplikasi 
+                    pendukung keputusan untuk memprediksi program pembinaan narapidana di Lapas Kelas II B Tanjungbalai.
+                </p>
+                <p class="mb-0">
+                    Aplikasi menggunakan algoritma <strong>Random Forest</strong> yang dilatih berdasarkan 
+                    data historis pembinaan untuk menghasilkan rekomendasi program yang optimal.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{% if stats_pidana %}
+// Chart Jenis Pidana
+const ctxPidana = document.getElementById('chartPidana').getContext('2d');
+new Chart(ctxPidana, {
+    type: 'doughnut',
+    data: {
+        labels: [{% for s in stats_pidana %}'{{ s.jenis_tindak_pidana }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for s in stats_pidana %}{{ s.jumlah }}{% if not loop.last %}, {% endif %}{% endfor %}],
+            backgroundColor: [
+                '#0f4c75',
+                '#00b894',
+                '#6c5ce7',
+                '#fd79a8',
+                '#fdcb6e'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+{% endif %}
+
+{% if stats_program_training %}
+// Chart Program Pembinaan
+const ctxProgram = document.getElementById('chartProgram').getContext('2d');
+new Chart(ctxProgram, {
+    type: 'bar',
+    data: {
+        labels: [{% for s in stats_program_training %}'{{ s.program_pembinaan }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Jumlah',
+            data: [{% for s in stats_program_training %}{{ s.jumlah }}{% if not loop.last %}, {% endif %}{% endfor %}],
+            backgroundColor: 'rgba(15, 76, 117, 0.8)',
+            borderColor: '#0f4c75',
+            borderWidth: 1,
+            borderRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+});
+{% endif %}
+
+{% if stats_prediksi %}
+// Chart Hasil Prediksi
+const ctxPrediksi = document.getElementById('chartPrediksi').getContext('2d');
+new Chart(ctxPrediksi, {
+    type: 'bar',
+    data: {
+        labels: [{% for s in stats_prediksi %}'{{ s.program_pembinaan }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Jumlah Prediksi',
+            data: [{% for s in stats_prediksi %}{{ s.jumlah }}{% if not loop.last %}, {% endif %}{% endfor %}],
+            backgroundColor: 'rgba(0, 184, 148, 0.8)',
+            borderColor: '#00b894',
+            borderWidth: 1,
+            borderRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            x: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}
